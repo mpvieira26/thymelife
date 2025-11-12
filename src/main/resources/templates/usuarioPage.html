@@ -11,51 +11,99 @@
         }
     </style>
     <title>usuario</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body>
-    <h1>Cadastro de usuários</h1>
-    <form id="usuarioForm" th:action="@{/usuarios}" th:object="${usuarioModel}" method="post">
-        <label>Nome do Usuário</label>
-        <input type="text" id="nomeProduto"  th:field="*{nomeUsuario}"><br>
-        <button id="salvarUsuario" type="submit">Salvar</button>
-    </form>
-    <h2>Usuários Cadastrados</h2>
-    <table>
-        <thead>
-        <tr>
-            <th>ID</th>
-            <th>Nome do Usuário</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="usuario : ${usuarios}">
-            <td th:text="${usuario.id}"></td>
-            <td th:text="${usuario.nomeUsuario}"></td>
-        </tr>
-        </tbody>
-    </table>
-    <script>
-        document.getElementById("usuarioForm").addEventListener("submit", function(event) {
-        event.preventDefault(); // Impede o envio padrão do formulário
+ <body>
+ <h1>Cadastro de usuários</h1>
+ <form th:action="@{/usuarios}" th:object="${usuarioModel}" method="post">
+     <input type="text" th:field="*{nomeUsuario}" placeholder="Nome do Usuário" required><br>
+     <input type="text" th:field="*{nomeMae}" placeholder="Nome da Mãe" required><br>
+     <input type="text" th:field="*{rg}" placeholder="RG" required><br>
+     <input type="text" th:field="*{cpf}" placeholder="CPF" required><br>
+     <button type="submit">Salvar</button>
+ </form>
+ <h2>Atualizar Usuário</h2>
+ <form th:action="@{/usuarios/update}" method="post">
+     <input type="text" name="nomeAtual" placeholder="Nome Atual" required><br>
+     <input type="text" name="novoNome" placeholder="Novo Nome" required><br>
+     <input type="text" name="novoNomeMae" placeholder="Novo Nome da Mãe" required><br>
+     <input type="text" name="novoRg" placeholder="Novo RG" required><br>
+     <input type="text" name="novoCpf" placeholder="Novo CPF" required><br>
+     <button type="submit">Atualizar</button>
+ </form>
+ <h2>Usuários Cadastrados</h2>
+ <table>
+     <thead>
+     <tr>
+         <th>ID</th>
+         <th>Nome</th>
+         <th>Nome da Mãe</th>
+         <th>RG</th>
+         <th>CPF</th>
+     </tr>
+     </thead>
+     <tbody>
+     <tr th:each="usuario : ${usuarios}">
+         <td th:text="${usuario.id}"></td>
+         <td th:text="${usuario.nomeUsuario}"></td>
+         <td th:text="${usuario.nomeMae}"></td>
+         <td th:text="${usuario.rg}"></td>
+         <td th:text="${usuario.cpf}"></td>
+     </tr>
+     </tbody>
+ </table>
+ <script>
+     // Cadastro de usuário
+     document.getElementById("usuarioForm").addEventListener("submit", function(event) {
+         event.preventDefault(); // Impede envio padrão
 
-        var form = event.target;
-        var formData = new FormData(form);
+         var form = event.target;
+         var formData = new FormData(form);
 
-        fetch(form.action, {
-            method: form.method,
-            body: formData
-        }).then(response => {
-            if (response.ok) {
-                window.location.href = "/usuarios/pesquisa";
-                alert("Salvo com sucesso");
-            } else {
-                console.error("Erro ao salvar o usuário");
-            }
-        }).catch(error => {
-            console.error("Erro ao salvar o usuário", error);
-            alert("Erro ao Salvar");
-        });
-    });
-    </script>
+         fetch(form.action, {
+             method: form.method,
+             body: formData
+         })
+         .then(response => {
+             if (response.ok) {
+                 alert("Usuário cadastrado com sucesso!");
+                 window.location.href = "/usuarios"; // Redireciona para a página principal
+             } else {
+                 console.error("Erro ao salvar o usuário");
+                 alert("Erro ao salvar o usuário");
+             }
+         })
+         .catch(error => {
+             console.error("Erro ao salvar o usuário", error);
+             alert("Erro ao salvar o usuário");
+         });
+     });
+
+     // Update de usuário
+     document.getElementById("updateUsuarioForm").addEventListener("submit", function(event) {
+         event.preventDefault(); // Impede envio padrão
+
+         var form = event.target;
+         var formData = new FormData(form);
+
+         fetch(form.action, {
+             method: form.method,
+             body: formData
+         })
+         .then(response => {
+             if (response.ok) {
+                 alert("Usuário atualizado com sucesso!");
+                 window.location.href = "/usuarios"; // Recarrega a página com tabela atualizada
+             } else {
+                 console.error("Erro ao atualizar o usuário");
+                 alert("Erro ao atualizar o usuário");
+             }
+         })
+         .catch(error => {
+             console.error("Erro ao atualizar o usuário", error);
+             alert("Erro ao atualizar o usuário");
+         });
+     });
+ </script>
 </body>
 </html>

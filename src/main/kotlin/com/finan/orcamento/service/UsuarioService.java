@@ -38,4 +38,20 @@ public class UsuarioService {
     public void deletaUsuario(Long id){
         usuarioRepository.deleteById(id);
     }
+
+    public Optional<UsuarioModel> findByNome(String nomeUsuario){
+        return usuarioRepository.findByNomeUsuario(nomeUsuario);
+    }
+
+    public UsuarioModel save(UsuarioModel usuario){
+        return usuarioRepository.save(usuario);
+    }
+
+    public List<UsuarioModel> findAll() {
+        return usuarioRepository.findAll();
+    }
+
+    public List<UsuarioModel> findByNomeContainingIgnoreCase(String nome) {
+        return null;
+    }
 }

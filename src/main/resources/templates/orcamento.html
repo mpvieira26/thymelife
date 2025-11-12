@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orçamentos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/orcamento.css}">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+    <div class="container">
+        <a class="navbar-brand" href="#">FinanOrçamento</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary">Orçamentos Cadastrados</h2>
+        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#orcamentoModal">
+            Novo Orçamento
+        </button>
+    </div>
+
+    <!-- Tabela -->
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle text-center">
+            <thead class="table-primary">
+            <tr>
+                <th>ID</th>
+                <th>Usuário</th>
+                <th>Produto</th>
+                <th>Valor</th>
+                <th>ICMS</th>
+                <th>Estado</th>
+                <th>Ações</th>
+            </tr>
+            </thead>
+            <tbody id="tabelaOrcamentos">
+            <tr>
+                <td colspan="7" class="text-muted">Carregando orçamentos...</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal de Cadastro -->
+<div class="modal fade" id="orcamentoModal" tabindex="-1" aria-labelledby="orcamentoModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="orcamentoForm">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="orcamentoModalLabel">Novo Orçamento</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+
+                    <div class="mb-3">
+                        <label for="usuarioSelect" class="form-label">Usuário</label>
+                        <select id="usuarioSelect" class="form-select" required>
+                            <option value="">Selecione um usuário</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="produtoSelect" class="form-label">Produto</label>
+                        <select id="produtoSelect" class="form-select" required>
+                            <option value="">Selecione um produto</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="icmsSelect" class="form-label">Estado (ICMS)</label>
+                        <select id="icmsSelect" class="form-select" required>
+                            <option value="">Selecione o estado</option>
+                            <option value="SP">São Paulo (SP)</option>
+                            <option value="RJ">Rio de Janeiro (RJ)</option>
+                            <option value="MG">Minas Gerais (MG)</option>
+                            <option value="RS">Rio Grande do Sul (RS)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="valorOrcamento" class="form-label">Valor do Orçamento</label>
+                        <input type="number" id="valorOrcamento" class="form-control" placeholder="Ex: 1500.00" required step="0.01">
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/orcamento.js}"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+const usuarioSelect = document.getElementById("usuarioSelect");
+const produtoSelect = document.getElementById("produtoSelect");
+const tabela = document.getElementById("tabelaOrcamentos");
+const form = document.getElementById("orcamentoForm");
+
+carregarUsuarios();
+carregarProdutos();
+carregarOrcamentos();
+
+// 🔹 Carrega lista de usuários
+function carregarUsuarios() {
+fetch("/usuarios")
+.then(res => res.json())
+.then(usuarios => {
+usuarios.forEach(u => {
+const option = document.createElement("option");
+option.value = u.id;
+option.textContent = u.nomeUsuario;
+usuarioSelect.appendChild(option);
+});
+});
+}
+
+// 🔹 Carrega lista de produtos
+function carregarProdutos() {
+fetch("/produtos")
+.then(res => res.json())
+.then(produtos => {
+produtos.forEach(p => {
+const option = document.createElement("option");
+option.value = p.id;
+option.textContent = p.nomeProduto;
+produtoSelect.appendChild(option);
+});
+});
+}
+
+// 🔹 Carrega lista de orçamentos
+function carregarOrcamentos() {
+fetch("/orcamentos")
+.then(res => res.json())
+.then(orcamentos => {
+tabela.innerHTML = "";
+orcamentos.forEach(o => {
+const row = document.createElement("tr");
+row.innerHTML = `
+<td>${o.id}</td>
+<td>${o.usuario?.nomeUsuario || '-'}</td>
+<td>${o.produto?.nomeProduto || '-'}</td>
+<td>R$ ${o.valorOrcamento.toFixed(2)}</td>
+<td>${o.valorICMS ? 'R$ ' + o.valorICMS.toFixed(2) : '-'}</td>
+<td>${o.icmsEstados}</td>
+<td>
+    <button class="btn btn-sm btn-danger" onclick="deletarOrcamento(${o.id})">Excluir</button>
+</td>
+`;
+tabela.appendChild(row);
+});
+})
+.catch(() => {
+tabela.innerHTML = `<tr><td colspan="7" class="text-muted">Erro ao carregar orçamentos.</td></tr>`;
+});
+}
+
+// 🔹 Cadastra novo orçamento
+form.addEventListener("submit", function(event) {
+event.preventDefault();
+
+const orcamento = {
+valorOrcamento: parseFloat(document.getElementById("valorOrcamento").value),
+icmsEstados: document.getElementById("icmsSelect").value,
+usuario: { id: parseInt(usuarioSelect.value) },
+produto: { id: parseInt(produtoSelect.value) }
+};
+
+fetch("/orcamentos", {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify(orcamento)
+})
+.then(response => {
+if (response.ok) {
+alert("Orçamento cadastrado com sucesso!");
+form.reset();
+bootstrap.Modal.getInstance(document.getElementById("orcamentoModal")).hide();
+carregarOrcamentos();
+} else {
+alert("Erro ao salvar orçamento!");
+}
+})
+.catch(() => alert("Erro ao cadastrar orçamento!"));
+});
+
+// 🔹 Deletar orçamento
+window.deletarOrcamento = function(id) {
+if (confirm("Deseja realmente excluir este orçamento?")) {
+fetch(`/orcamentos/delete/${id}`, { method: "DELETE" })
+.then(res => {
+if (res.ok) {
+alert("Orçamento excluído com sucesso!");
+carregarOrcamentos();
+} else {
+alert("Erro ao excluir orçamento!");
+}
+});
+}
+}
+});
+</script>
+</body>
+</html>

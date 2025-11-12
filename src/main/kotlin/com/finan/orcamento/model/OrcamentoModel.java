@@ -98,4 +98,16 @@ public class OrcamentoModel implements Serializable {
     public int hashCode() {
         return Objects.hashCode(id);
     }
+
+    @ManyToOne
+    @JoinColumn(name="produto_id", referencedColumnName = "id")
+    private ProdutoModel produto;
+
+    public ProdutoModel getProduto() {
+        return produto;
+    }
+
+    public void setProduto(ProdutoModel produto) {
+        this.produto = produto;
+    }
 }
